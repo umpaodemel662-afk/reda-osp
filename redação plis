@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REDÇÃO PLIS</title>
+    <!-- Carregando Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Definindo a fonte Inter, moderna e legível */
+        :root {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Estilos para o fundo roxo neon */
+        body {
+            background-color: #1a0033; /* Roxo escuro */
+            overflow-x: hidden; /* Evita scroll horizontal em algumas animações */
+        }
+
+        /* Efeito de brilho neon para o corpo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(160, 0, 255, 0.2) 0%, transparent 70%); /* Centro mais claro */
+            pointer-events: none;
+            z-index: -1;
+            animation: pulse-glow 10s infinite alternate; /* Animação de brilho sutil */
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        /* Estilização para o botão de loading */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #fff;
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- Estilos da Animação do Livro --- */
+        .book-container {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            perspective: 1000px; /* Para efeitos 3D */
+            margin: 0 auto 3rem; /* Centraliza e adiciona espaço */
+        }
+
+        .book-page {
+            position: absolute;
+            top: 0;
+            width: 50%; /* Metade do livro */
+            height: 100%;
+            background-color: #4a008a; /* Cor das "páginas" fechadas */
+            border-radius: 5px;
+            transform-origin: left center; /* Ponto de rotação */
+            /* MODIFICAÇÃO AQUI: Adiciona a transição de opacidade com atraso */
+            transition: transform 1.5s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.5s ease 1.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5); /* Sombra para profundidade */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #ccc;
+            font-weight: bold;
+            text-shadow: 0 0 5px #8a2be2;
+        }
+
+        .book-page-left {
+            left: 0;
+            transform: rotateY(0deg);
+            z-index: 2; /* Fica por cima */
+        }
+
+        .book-page-right {
+            left: 50%;
+            transform-origin: right center;
+            transform: rotateY(0deg);
+            z-index: 1; /* Fica por baixo */
+        }
+
+        /* Classe para abrir o livro */
+        .book-open .book-page-left {
+            transform: rotateY(-160deg) translateX(-10px); /* Gira para abrir */
+            opacity: 0; /* NOVO: Faz a página esquerda desaparecer */
+        }
+
+        .book-open .book-page-right {
+            transform: rotateY(160deg) translateX(10px); /* Gira para abrir */
+            opacity: 0; /* NOVO: Faz a página direita desaparecer */
+        }
+
+        /* Texto revelado */
+        .revealed-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem; /* Tamanho grande para o título */
+            font-weight: extrabold;
+            color: #fff;
+            text-shadow: 0 0 10px #8a2be2, 0 0 20px #8a2be2, 0 0 30px #a020f0, 0 0 40px #a020f0; /* Efeito neon */
+            opacity: 0; /* Começa invisível */
+            transition: opacity 1s ease-in-out 1.2s; /* Atraso para aparecer depois do livro abrir */
+            z-index: 0;
+            white-space: nowrap; /* Impede quebra de linha */
+        }
+
+        .book-open .revealed-text {
+            opacity: 1; /* Torna visível */
+        }
+
+        /* Ajustes para o container principal para combinar com o fundo */
+        .main-container {
+            background-color: rgba(255, 255, 255, 0.1); /* Um pouco transparente */
+            backdrop-filter: blur(5px); /* Efeito de vidro fosco */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+        }
+
+        /* Efeito neon para o título do header */
+        .header-title {
+            text-shadow: 0 0 5px #4a008a, 0 0 10px #8a2be2, 0 0 15px #a020f0;
+        }
+        
+        /* Ajuste dos inputs para combinar com o tema */
+        input, textarea, select {
+            background-color: rgba(255, 255, 255, 0.05); /* Fundo sutil */
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #e0e0e0; /* Texto mais claro */
+        }
+        input::placeholder, textarea::placeholder {
+            color: #b0b0b0;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #a020f0;
+            box-shadow: 0 0 0 2px rgba(160, 32, 240, 0.5);
+        }
+        label, .text-gray-500, .text-gray-700 {
+            color: #e0e0e0; /* Cores de texto mais claras para contraste */
+        }
+        .text-accent-red {
+            color: #ff6666; /* Vermelho mais vibrante para erros */
+        }
+        .bg-secondary-gray {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .essay-result p {
+            color: #e0e0e0;
+        }
+
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#a020f0', /* Ajuste para roxo neon */
+                        'secondary-gray': 'rgba(255, 255, 255, 0.1)', /* Ajuste */
+                        'accent-red': '#ff6666', /* Ajuste */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Container Principal do Aplicativo --><div class="main-container w-full max-w-4xl shadow-xl p-6 md:p-10 mt-8">
+        <header class="text-center mb-8">
+            <!-- Animação do Livro e Título "REDÇÃO PLIS" --><div class="book-container mb-10 mt-6">
+                <div class="book-page book-page-left"></div>
+                <div class="book-page book-page-right"></div>
+                <h1 class="revealed-text">REDÇÃO PLIS</h1>
+            </div>
+            
+            <p class="text-gray-300 mt-2 text-lg">Seu assistente de escrita de redações escolares.</p>
+        </header>
+
+        <!-- Formulário de Entrada --><div id="input-form" class="space-y-6">
+
+            <!-- Ponto de Vista (Novo Campo) --><div>
+                <label for="point-of-view" class="block text-sm font-medium text-gray-300 mb-1">Ponto de Vista da Redação:</label>
+                <select id="point-of-view" class="w-full p-3 border rounded-lg bg-white bg-opacity-5 focus:ring-primary-blue focus:border-primary-blue transition duration-150">
+                    <option value="terceira pessoa" selected>3ª Pessoa (Ele/Ela/Eles) - Mais Comum</option>
+                    <option value="primeira pessoa">1ª Pessoa (Eu/Nós) - Para relatos ou opiniões pessoais</option>
+                    <option value="segunda pessoa">2ª Pessoa (Tu/Você/Vocês) - Para textos instrucionais ou persuasivos</option>
+                </select>
+                <p class="text-gray-400 text-xs mt-1">Escolha o foco narrativo da sua escrita.</p>
+            </div>
+            
+            <!-- Ideia da Redação --><div>
+                <label for="essay-idea" class="block text-sm font-medium text-gray-300 mb-1">1. Digite a Ideia ou Tópico da Redação:</label>
+                <textarea id="essay-idea" rows="4" class="w-full p-3 border rounded-lg focus:ring-primary-blue focus:border-primary-blue transition duration-150" placeholder="Ex: A importância da reciclagem nas grandes cidades"></textarea>
+                <p id="idea-error" class="text-accent-red text-xs mt-1 hidden">O tópico da redação é obrigatório.</p>
+            </div>
+
+            <!-- Limite de Caracteres e Série --><div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Limite de Caracteres --><div>
+                    <label for="char-limit" class="block text-sm font-medium text-gray-300 mb-1">2. Limite Máximo de Caracteres:</label>
+                    <input type="number" id="char-limit" value="1000" min="200" max="3000" class="w-full p-3 border rounded-lg focus:ring-primary-blue focus:border-primary-blue transition duration-150" placeholder="Ex: 1000">
+                    <p class="text-gray-400 text-xs mt-1">Recomendado: entre 500 e 1500.</p>
+                </div>
+                
+                <!-- Série Escolar --><div>
+                    <label for="grade-level" class="block text-sm font-medium text-gray-300 mb-1">3. Qual Série você está?</label>
+                    <select id="grade-level" class="w-full p-3 border rounded-lg bg-white bg-opacity-5 focus:ring-primary-blue focus:border-primary-blue transition duration-150">
+                        <option value="" disabled selected>Selecione sua Série</option>
+                        <option value="6º Ano do Ensino Fundamental">6º Ano do Ensino Fundamental</option>
+                        <option value="7º Ano do Ensino Fundamental">7º Ano do Ensino Fundamental</option>
+                        <option value="8º Ano do Ensino Fundamental">8º Ano do Ensino Fundamental</option>
+                        <option value="9º Ano do Ensino Fundamental">9º Ano do Ensino Fundamental</option>
+                        <option value="1º Ano do Ensino Médio">1º Ano do Ensino Médio</option>
+                        <option value="2º Ano do Ensino Médio">2º Ano do Ensino Médio</option>
+                        <option value="3º Ano do Ensino Médio">3º Ano do Ensino Médio</option>
+                    </select>
+                    <p id="grade-error" class="text-accent-red text-xs mt-1 hidden">Selecione uma série válida (a partir do 6º Ano).</p>
+                </div>
+            </div>
+
+            <!-- Botão de Geração --><button id="generate-button" onclick="generateEssay()" class="w-full py-3 bg-primary-blue text-white font-bold rounded-lg shadow-md hover:bg-opacity-80 transition duration-300 flex items-center justify-center space-x-2">
+                <span id="button-text">GERAR REDAÇÃO</span>
+                <div id="spinner" class="spinner"></div>
+            </button>
+        </div>
+
+        <!-- Área de Saída (Redação Gerada) --><div id="output-area" class="mt-10 pt-6 border-t border-gray-700">
+            <h2 id="output-title" class="text-2xl font-semibold text-gray-200 mb-4 hidden">Sua Redação Gerada:</h2>
+            <div id="essay-result" class="bg-secondary-gray p-5 rounded-lg text-gray-100 whitespace-pre-wrap min-h-[150px] shadow-inner text-base leading-relaxed">
+                <!-- A redação será inserida aqui --><p class="text-gray-400 text-center italic">Preencha os campos e clique em "GERAR REDAÇÃO" para começar!</p>
+            </div>
+            <div id="citation-area" class="mt-4 text-xs text-gray-400 space-y-1">
+                <!-- As fontes serão inseridas aqui, se houver --></div>
+        </div>
+        
+    </div>
+
+    <script type="module">
+        // Variáveis globais do Canvas (simulação)
+        const apiKey = ""; // Substitua pela sua chave de API real
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        // Elementos DOM
+        const pointOfViewEl = document.getElementById('point-of-view');
+        const essayIdeaEl = document.getElementById('essay-idea');
+        const charLimitEl = document.getElementById('char-limit');
+        const gradeLevelEl = document.getElementById('grade-level');
+        const generateButton = document.getElementById('generate-button');
+        const buttonTextEl = document.getElementById('button-text');
+        const spinnerEl = document.getElementById('spinner');
+        const essayResultEl = document.getElementById('essay-result');
+        const outputTitleEl = document.getElementById('output-title');
+        const citationAreaEl = document.getElementById('citation-area');
+        const ideaErrorEl = document.getElementById('idea-error');
+        const gradeErrorEl = document.getElementById('grade-error');
+
+        // Elementos da animação do livro
+        const bookContainer = document.querySelector('.book-container');
+
+        // Função utilitária para backoff exponencial
+        async function fetchWithExponentialBackoff(url, options, maxRetries = 5, delay = 1000) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status !== 429) { // 429 Too Many Requests
+                        return response;
+                    }
+                    console.warn(`Tentativa ${i + 1} de ${maxRetries} falhou com 429. Tentando novamente em ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Dobra o delay
+                } catch (error) {
+                    console.error("Erro na requisição:", error);
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+            throw new Error("Falha na requisição após várias tentativas.");
+        }
+
+        /**
+         * Gera a redação chamando a API do Gemini.
+         */
+        window.generateEssay = async function() {
+            // 1. Coletar e validar dados
+            const pov = pointOfViewEl.value;
+            const idea = essayIdeaEl.value.trim();
+            const maxChars = parseInt(charLimitEl.value, 10);
+            const grade = gradeLevelEl.value;
+
+            // Limpar erros anteriores
+            ideaErrorEl.classList.add('hidden');
+            gradeErrorEl.classList.add('hidden');
+
+            let isValid = true;
+            if (idea.length < 5) {
+                ideaErrorEl.classList.remove('hidden');
+                isValid = false;
+            }
+            if (!grade) {
+                gradeErrorEl.classList.remove('hidden');
+                isValid = false;
+            }
+
+            if (grade.includes('4º') || grade.includes('5º')) {
+                gradeErrorEl.textContent = "Série bloqueada. Apenas a partir do 6º Ano é permitido.";
+                gradeErrorEl.classList.remove('hidden');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // 2. Configurar o estado de carregamento
+            generateButton.disabled = true;
+            generateButton.classList.add('opacity-70', 'cursor-not-allowed');
+            buttonTextEl.textContent = 'GERANDO...';
+            spinnerEl.style.display = 'block';
+            essayResultEl.innerHTML = `<p class="text-center text-primary-blue font-semibold">Aguarde, a IA está escrevendo sua redação sobre "${idea}"...</p>`;
+            citationAreaEl.innerHTML = '';
+            outputTitleEl.classList.remove('hidden');
+
+            try {
+                // 3. Montar o Prompt e a Instrução do Sistema
+                const systemPrompt = `
+                    Você é um assistente de escrita de redações escolares, atuando como um tutor amigável e profissional.
+                    Sua tarefa é escrever uma redação completa (introdução, desenvolvimento e conclusão) com base no tópico fornecido.
+                    A redação deve ser ajustada para o nível de complexidade e vocabulário adequado para um aluno do "${grade}".
+                    **REGRA DE FOCO NARRATIVO**: A redação DEVE ser escrita na ${pov}.
+                    **REGRA CRÍTICA**: O texto final da redação (excluindo qualquer citação que você possa adicionar) DEVE TER NO MÁXIMO ${maxChars} caracteres.
+                    O tom deve ser educativo, claro e coeso.
+                    Não inclua título na redação.
+                    Use apenas a língua portuguesa.
+                `;
+
+                const userQuery = `Escreva uma redação de até ${maxChars} caracteres sobre o seguinte tema: "${idea}"`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    tools: [{ "google_search": {} }], 
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                };
+
+                // 4. Chamar a API
+                const response = await fetchWithExponentialBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const text = candidate.content.parts[0].text;
+                    essayResultEl.textContent = text;
+                    outputTitleEl.textContent = `Sua Redação Gerada (${text.length} caracteres)`;
+                    
+                    // 5. Processar fontes (citações)
+                    let sources = [];
+                    const groundingMetadata = candidate.groundingMetadata;
+                    if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                        sources = groundingMetadata.groundingAttributions
+                            .map(attribution => ({
+                                uri: attribution.web?.uri,
+                                title: attribution.web?.title,
+                            }))
+                            .filter(source => source.uri && source.title);
+                    }
+
+                    if (sources.length > 0) {
+                        citationAreaEl.innerHTML = `<p class="font-semibold text-gray-300 mb-1">Fontes consultadas:</p>` + sources.map((s, index) => 
+                            `<div class="flex items-start space-x-1">
+                                <span class="text-primary-blue font-bold">#${index + 1}</span>
+                                <a href="${s.uri}" target="_blank" class="text-blue-400 hover:text-blue-200 underline transition duration-150 truncate">${s.title}</a>
+                            </div>`
+                        ).join('');
+                    } else {
+                        citationAreaEl.innerHTML = `<p class="italic text-gray-500">Nenhuma fonte externa foi usada para fundamentar esta redação.</p>`;
+                    }
+
+                } else {
+                    essayResultEl.textContent = 'Erro ao gerar a redação. A resposta da IA estava vazia ou incompleta.';
+                }
+
+            } catch (error) {
+                console.error("Erro geral na execução:", error);
+                essayResultEl.textContent = `Ocorreu um erro ao tentar se comunicar com o servidor: ${error.message}. Por favor, tente novamente.`;
+                citationAreaEl.innerHTML = '';
+            } finally {
+                // 6. Restabelecer o estado do botão
+                generateButton.disabled = false;
+                generateButton.classList.remove('opacity-70', 'cursor-not-allowed');
+                buttonTextEl.textContent = 'GERAR REDAÇÃO';
+                spinnerEl.style.display = 'none';
+            }
+        }
+
+        // Função para inicializar o contador de caracteres na saída
+        window.onload = function() {
+            outputTitleEl.textContent = 'Sua Redação Gerada'; // Título padrão ao carregar
+            // Inicia a animação do livro
+            setTimeout(() => {
+                bookContainer.classList.add('book-open');
+            }, 500); // Pequeno atraso para a página carregar
+        };
+    </script>
+</body>
+</html>
